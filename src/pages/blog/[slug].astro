@@ -22,7 +22,7 @@ const dateFmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'short',
 
 <Layout title={post.data.title}>
   <a href="/blog" class="back-link" data-fade-in data-fade-delay="0">{t('blog.back')}</a>
-  <article class="prose-mdx" data-fade-in data-fade-delay="0.05">
+  <article class="prose-mdx prose-post" data-fade-in data-fade-delay="0.05">
     <header class="mb-8">
       <h1 class="text-3xl font-bold leading-tight mb-2">{post.data.title}</h1>
       <p class="post-meta">

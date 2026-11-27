@@ -1,0 +1,95 @@
+---
+title: "Firefly, Deferred and the 10^18 m booster"
+description: "Graphics programming rambling about a re-entry bug in my KSP mod JRTI, caused by a 1 m square nobody can see."
+published: 2026-11-27
+---
+
+Graphics programming rambling about an issue I fixed for my KSP mod JRTI.
+
+For a while now, JRTI users with Firefly installed kept running into the same thing: you start a re-entry, everything is smooth, and then around 65 km the plasma turns into a giant wall across the sky and the game drops to like 5 FPS. One report was from someone streaming a single camera on the ship's aft flap. Firefly's own tracker has similar reports too, like the ["wall of death" one](https://github.com/M1rageDev/Firefly/issues/54) and [lag in first person](https://github.com/M1rageDev/Firefly/issues/55), so it never felt like it was purely a JRTI thing. But JRTI made it way easier to hit, and I couldn't explain why.
+
+---
+
+## Deferred's invisible square
+
+At its core, Deferred creates a very small invisible square under each camera it's attached to, so that the camera keeps forward rendering compatibility. Without going into details, lots of visual mods only work when something is rendered in forward on that camera, hence why that object exists. The square itself is only 1 m wide and drawn with a dummy shader, as far as I've seen in Deferred's source, so it is invisible to us players. What turns into the issue is that Deferred declares the mesh bounds as a huge size. Here's the line in question:
+
+```cs
+// Note from me here: this tells Unity to never stop rendering this, by never culling it, so that the compatibility never breaks
+go.GetComponent<MeshFilter>().mesh.bounds = new Bounds(Vector4.zero, new Vector3(1e18f, 1e18f, 1e18f));
+```
+
+None of this is actually a problem on its own. Needing forward compatibility is normal, as pointed out by LGhassen:
+
+```cs
+// There are many visual mods which depend on certain commandBuffer events like AfterForwardOpaque that only
+// render if objects are being rendered in forward.
+// This dummy forward-rendered object forces these commandBuffer events to fire
+```
+
+## Where the cameras sit
+
+The problem actually starts with where the cameras on your vessel sit in the scene tree. For example, the cameras built into SEP's parts, or other hand-placed Hullcam cameras, are located inside the part's model, as a child. When JRTI applies Deferred's compatibility to its cameras, Deferred's invisible square ends up inside the part's model too. The world position itself doesn't matter, as I used to think. What matters is that the small square from Deferred is now a child of the part. JRTI doesn't copy the square itself, but KSP's own function for listing a part's meshes takes everything under the model, finds the square, and lists it as part of the vessel.
+
+This sets up the issue we reach once Firefly kicks in.
+
+## Firefly measures the vessel
+
+When Firefly prepares the re-entry effects, it uses that list of meshes to measure the vessel's size. It reads the Deferred square's declared mesh size (the one meant to keep it from being culled) and ends up thinking the booster is 10<sup>18</sup> meters wide.
+
+From here, two things go wrong. First, Firefly scales the plasma trails with vessel size, so every trail becomes extremely long, long enough to cross the whole sky, duh. Second, Firefly normally hides the plasma on surfaces shielded from the airflow, so it doesn't render plasma in the wrong places, using a small camera placed in front of the vessel at a distance based on its size. With a size of 10<sup>18</sup> meters, that camera ends up too far away to see anything, so nothing counts as shielded anymore. So as soon as re-entry heating gets high enough for Firefly to start drawing, every triangle of your vessel facing the airflow will draw those extremely long plasma strips, on the main view and on every JRTI feed. That understandably makes any GPU cry, and turns KSP into a PowerPoint slide.
+
+---
+
+## The debug session
+
+To actually figure it out, I built a private debug version of Firefly with logging everywhere: every time it builds the effects, what meshes it uses, how big it thinks the vessel is, which cameras draw it, and a picture of its "what's shielded" depth map. My first version of that logged a camera change every single frame and saved about 14,000 PNGs before I noticed the lag was my own fault. Good start.
+
+The first real clue: in the log, under JRTI's camera objects, there was a mesh called `Quad` with a world size of 10<sup>18</sup> meters. That's Deferred's square, and Firefly had turned it into a plasma surface.
+
+Then the confusing part. I re-entered with the Starship and nothing happened. Turns out SEP ships its own simplified shapes for Firefly (`atmofx_envelope`) on the ship parts, and when a part has one, Firefly never looks at its other meshes. So the ship was immune. The booster core doesn't have one.
+
+So I flew a booster to 100 km and let it fall, with one camera recording. The log tells the whole story: Firefly measured the booster with a radius of 1.19×10<sup>18</sup> m, which made its trail length multiplier 1.79×10<sup>17</sup> (normally somewhere between 1 and 9). The shielding camera ended up 1.3×10<sup>18</sup> m away, and its depth picture was literally empty: 0% coverage. FPS was around 120 until Firefly's strength value crossed 50 at 63,942 m, the exact point where its shader starts drawing trails. Next tick: 0.8 FPS. The GPU was pinned at 100% while the CPU was basically idle, so it really was just drawing that much.
+
+| What | Broken | Normal |
+|---|---|---|
+| Vessel radius Firefly used | 1.19×10<sup>18</sup> m | 22.8 m (same booster after a reload) |
+| Trail length multiplier | 1.79×10<sup>17</sup> | 1 to 9 |
+| Shielding depth map coverage | 0% | 1.6% (booster), 3 to 5% (ship) |
+| Triangles emitting plasma | 856,184 | only those facing the flow and not shielded |
+| FPS | 120 → 0.8 → 0.6 | 70 to 120 |
+
+And then I reloaded the save and the bug was gone. It doesn't happen every time, because Firefly measures the vessel from a cached list. The bug only shows up when that list was refreshed after the JRTI cameras were created. So if you get the bug, save and reload the quicksave, the bug is gone, at least until something makes Firefly rebuild its effects again with the cameras open, like staging your vessel.
+
+## What about Hullcam?
+
+The fault isn't on Hullcam either, but the same thing should happen without JRTI. When you switch to a Hullcam, it doesn't just move your main camera there, it attaches it to the part. If that part has its own named camera spot inside its model, like SEP's built-in cameras, your main camera now sits inside the model too, and Deferred's square comes along with it, since it's a child of your camera. If Firefly rebuilds its effects while you're in that view, it picks that square up as part of the vessel and triggers the same bug. Plain Hullcam parts attach the camera to the part itself, outside the model, so those are fine. I haven't tested this case in game yet, but it's the same code path.
+
+It's basically a three-step problem that has to do with Firefly, Deferred and HullcamVDS, but JRTI makes it a lot easier to make the issue happen, since it allows you to constantly have a camera streaming with that Deferred square inside of it that makes Firefly think "hmm, that vessel is 10<sup>18</sup> meters long" just because of a square mesh claiming it is that big, that isn't even visible and that shouldn't even be part of your vessel.
+
+---
+
+## So who's at fault?
+
+Honestly, no one did anything crazy on their own. Deferred's square is legit, Hullcam parenting a camera to a part is its whole job, and JRTI just puts cameras where the parts say they go. The weak point is Firefly trusting every mesh under a part's model as "the vessel", measuring from a cache that can be out of date, and not having any sanity limit on the size.
+
+On my side, the next JRTI version moves Deferred's square out of the part, so JRTI users are covered whatever Firefly version they run. The proper fix belongs in Firefly though: skip anything that sits under a camera, measure after refreshing the cache, and clamp the size, which would also cover the Hullcam-only case. I'll send them an issue with a patch.
+
+The funniest part is that the thing breaking everything is a 1 m square nobody can see, that only exists so it never gets culled, and it brought a 3060 Ti down to 0.6 FPS because one mod believed its size.
+
+Damn, this feels good to finally figure out why Firefly has been causing issues with Hullcam...
+
+---
+
+## Sources
+
+If you want to follow along in the code, everything here is from Firefly 1.0.6:
+
+- [Build order, size measured before the cache refresh](https://github.com/M1rageDev/Firefly/blob/1.0.6/Source/Firefly/AtmoFxModule.cs#L239-L262)
+- [Picking a part's meshes](https://github.com/M1rageDev/Firefly/blob/1.0.6/Source/Firefly/AtmoFxModule.cs#L381-L453)
+- [Measuring the vessel](https://github.com/M1rageDev/Firefly/blob/1.0.6/Source/Firefly/AtmoFxModule.cs#L876-L944)
+- [Trail length from size](https://github.com/M1rageDev/Firefly/blob/1.0.6/Source/Firefly/AtmoFxModule.cs#L1033-L1041)
+- [Shielding camera distance](https://github.com/M1rageDev/Firefly/blob/1.0.6/Source/Firefly/AtmoFxModule.cs#L1055-L1063)
+- [The strength 50 cutoff and the "facing the flow and not shielded" test in the shader](https://github.com/M1rageDev/Firefly/blob/1.0.6/Unity/Assets/Firefly/Shaders/EffectPasses/MainPass.cginc#L113-L163)
+
+On the Deferred side, it's `ForwardRenderingCompatibility.AddDummyForwardObject`, and on KSP's side, `Part.FindModelRenderersCached`.

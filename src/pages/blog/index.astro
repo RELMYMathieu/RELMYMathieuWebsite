@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Section from '../../components/Section.astro';
 import { useTranslations, useTranslatedPath } from '../../i18n/utils';
-import { getCollection, render } from 'astro:content';
+import { getCollection } from 'astro:content';
 
 const lang = 'en';
 const t = useTranslations(lang);
@@ -14,12 +14,7 @@ const rawPosts = (await getCollection('blog', (e) => e.id.endsWith(`/${lang}`)))
 const dateFmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'short', day: 'numeric' });
 const slugOf = (id: string) => id.replace(/\/[^/]+$/, '');
 
-const posts = await Promise.all(
-  rawPosts.map(async (p) => {
-    const { Content } = await render(p);
-    return { slug: slugOf(p.id), title: p.data.title, published: p.data.published, lastUpdated: p.data.lastUpdated, Content };
-  }),
-);
+const posts = rawPosts.map((p) => ({ slug: slugOf(p.id), title: p.data.title, published: p.data.published }));
 ---
 
 <Layout title={t('blog.title')}>
@@ -40,67 +35,20 @@ const posts = await Promise.all(
       <ul class="blog-list" role="list">
         {posts.map((p) => (
           <li>
-            <button
+            <a
               class="blog-list-item"
-              type="button"
-              data-ww-trigger
-              aria-haspopup="dialog"
-              aria-controls={`ww-blog-${p.slug}`}
+              href={translatePath(`/blog/${p.slug}`)}
             >
               <span class="blog-list-title">{p.title}</span>
               {p.published && <span class="blog-list-date">{dateFmt.format(p.published)}</span>}
               <span class="blog-list-open" aria-hidden="true">{t('blog.open')}</span>
-            </button>
+            </a>
           </li>
         ))}
       </ul>
     </Section>
   )}
 </Layout>
-
-{posts.map((p) => (
-  <div
-    id={`ww-blog-${p.slug}`}
-    class="ww"
-    role="dialog"
-    aria-modal="true"
-    aria-hidden="true"
-    aria-labelledby={`ww-blog-label-${p.slug}`}
-    aria-describedby={`ww-blog-desc-${p.slug}`}
-    tabindex="-1"
-  >
-    <div class="ww-titlebar" data-drag-handle>
-      <span class="ww-titlebar__prompt" aria-hidden="true">blog@relmymathieu</span>
-      <span class="ww-titlebar__sep" aria-hidden="true">:</span>
-      <span class="ww-titlebar__path" id={`ww-blog-label-${p.slug}`}>~/blog/{p.slug}</span>
-      <div class="ww-controls">
-        <button class="ww-ctrl ww-ctrl--desktop" data-action="minimize" type="button" aria-label={t('ww.minimize')}>[−]</button>
-        <button class="ww-ctrl ww-ctrl--desktop" data-action="fullscreen" type="button" aria-label={t('ww.fullscreen')}>[□]</button>
-        <button class="ww-ctrl" data-action="close" type="button" aria-label={t('blog.close').replace('{name}', p.title)}>[×]</button>
-      </div>
-    </div>
-    <div class="ww-body" id={`ww-blog-desc-${p.slug}`}>
-      <div class="ww-content">
-        <h2 class="text-xl font-bold leading-tight">{p.title}</h2>
-        <p class="ww-meta">
-          {p.published && <span>{t('blog.published').replace('{date}', dateFmt.format(p.published))}</span>}
-          <span class="ww-meta-sep">·</span>
-          {p.lastUpdated ? (
-            <span>{t('blog.lastUpdated').replace('{date}', dateFmt.format(p.lastUpdated))}</span>
-          ) : (
-            <span class="ww-meta-empty">{t('blog.notUpdated')}</span>
-          )}
-        </p>
-        <div class="ww-links">
-          <a href={translatePath(`/blog/${p.slug}`)} class="ww-link">{t('blog.permalink')}</a>
-        </div>
-        <div class="prose-mdx">
-          <p.Content />
-        </div>
-      </div>
-    </div>
-  </div>
-))}
 
 <style>
   .blog-tagline {
@@ -138,12 +86,8 @@ const posts = await Promise.all(
     gap: 0.75rem;
     padding: 0.625rem 0.5rem;
     min-height: 2.75rem;
-    background: none;
-    border: none;
-    font: inherit;
     color: inherit;
-    cursor: pointer;
-    text-align: left;
+    text-decoration: none;
     border-bottom: 1px dashed var(--border);
     border-radius: var(--radius);
     transition: border-color 0.18s ease;
@@ -196,10 +140,5 @@ const posts = await Promise.all(
       grid-template-columns: 1fr auto;
       row-gap: 0.15rem;
     }
-  }
-
-  .ww-meta-empty {
-    font-style: italic;
-    opacity: 0.7;
   }
 </style>

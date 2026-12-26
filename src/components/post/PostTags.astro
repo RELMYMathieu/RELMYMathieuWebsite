@@ -1,0 +1,31 @@
+---
+import { useTranslations, type Lang } from '../../i18n/utils';
+
+interface Props {
+  tags: string[];
+  lang: Lang;
+}
+
+const { tags, lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+{tags.length > 0 && (
+  <span class="post-tags">
+    <span class="post-tags__label">{t('post.tags')}</span>
+    {tags.map((tag) => <span>[{tag}]</span>)}
+  </span>
+)}
+
+<style>
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    color: var(--text-muted);
+  }
+
+  .post-tags__label {
+    color: var(--text-subtle);
+  }
+</style>

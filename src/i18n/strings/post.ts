@@ -3,6 +3,7 @@ import { defineStrings } from './define';
 export const post = defineStrings({
   en: {
     'post.readTime': '{n} min read',
+    'post.tags': 'tags:',
     'post.contents': 'In this post',
     'post.copy': '[copy]',
     'post.copied': '[copied]',
@@ -52,6 +53,7 @@ export const post = defineStrings({
   },
   'fr-fr': {
     'post.readTime': '{n} min de lecture',
+    'post.tags': 'tags :',
     'post.contents': 'Dans cet article',
     'post.copy': '[copier]',
     'post.copied': '[copié]',

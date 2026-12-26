@@ -53,6 +53,7 @@ export async function getFeedItems(lang: Lang, site: URL): Promise<FeedItem[]> {
         title: post.data.title,
         description: post.data.description ?? excerpt(html),
         pubDate: post.data.published,
+        categories: post.data.tags,
         link: `${prefix}/${postSlug(post.id)}/`,
         content: html,
       };

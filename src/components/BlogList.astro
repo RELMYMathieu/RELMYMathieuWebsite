@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Section from './Section.astro';
+import PostTags from './post/PostTags.astro';
+import Powers from './post/Powers.astro';
 import { useTranslations, useTranslatedPath, type Lang } from '../i18n/utils';
 import { formatPostDate, getPosts, postSlug, readingMinutes } from '../utils/posts';
 
@@ -17,6 +19,7 @@ const posts = (await getPosts(lang)).map((p) => ({
   slug: postSlug(p.id),
   title: p.data.title,
   description: p.data.description,
+  tags: p.data.tags,
   published: p.data.published,
   minutes: readingMinutes(p.body),
 }));
@@ -43,13 +46,14 @@ const posts = (await getPosts(lang)).map((p) => ({
           {posts.map((p) => (
             <li>
               <a class="blog-list-item" href={translatePath(`/blog/${p.slug}`)}>
-                <span class="blog-list-title blog-title" transition:name={`post-${p.slug}`}>{p.title}</span>
+                <span class="blog-list-title blog-title" transition:name={`post-${p.slug}`}><Powers text={p.title} /></span>
                 <span class="blog-list-open" aria-hidden="true">{t('blog.open')}</span>
-                {p.description && <span class="blog-list-desc">{p.description}</span>}
                 <span class="blog-list-date">
                   {p.published && <span>{formatPostDate(p.published, lang)}</span>}
                   <span>{t('post.readTime').replace('{n}', String(p.minutes))}</span>
                 </span>
+                {p.description && <span class="blog-list-desc">{p.description}</span>}
+                {p.tags.length > 0 && <span class="blog-list-tags"><PostTags tags={p.tags} lang={lang} /></span>}
               </a>
             </li>
           ))}
@@ -144,6 +148,12 @@ const posts = (await getPosts(lang)).map((p) => ({
     font-size: 0.875rem;
     line-height: 1.6;
     color: var(--text-muted);
+  }
+
+  .blog-list-tags {
+    grid-column: 1 / -1;
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
   }
 
   .blog-list-date {

@@ -4,6 +4,8 @@ import Layout from '../../layouts/Layout.astro';
 import Section from '../Section.astro';
 import PostContents from './PostContents.astro';
 import PostPre from './PostPre.astro';
+import PostTags from './PostTags.astro';
+import Powers from './Powers.astro';
 import '../../styles/post.css';
 import { useTranslations, useTranslatedPath, type Lang } from '../../i18n/utils';
 import { formatPostDate, getPostLangPaths, postSlug, readingMinutes, type Post } from '../../utils/posts';
@@ -18,7 +20,7 @@ const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 
 const slug = postSlug(post.id);
-const { title, description, published, lastUpdated } = post.data;
+const { title, description, tags, published, lastUpdated } = post.data;
 const { Content, headings } = await render(post);
 const sections = headings.filter((h) => h.depth === 2);
 const langPaths = await getPostLangPaths(slug);
@@ -36,10 +38,11 @@ const meta = [
 
     <Section bleed still class="post-header">
       <p class="prompt-line" aria-hidden="true">relmymathieu@web:~/blog$ cat {slug}</p>
-      <h1 class="post-title blog-title" transition:name={`post-${slug}`}>{title}</h1>
+      <h1 class="post-title blog-title" transition:name={`post-${slug}`}><Powers text={title} /></h1>
       {description && <p class="post-lede">{description}</p>}
       <p class="post-meta">
         {meta.map((item) => <span>{item}</span>)}
+        <PostTags tags={tags} lang={lang} />
       </p>
     </Section>
 

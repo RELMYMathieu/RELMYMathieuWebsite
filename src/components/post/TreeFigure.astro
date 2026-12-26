@@ -1,0 +1,138 @@
+---
+import PostFigure from './PostFigure.astro';
+import Powers from './Powers.astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+
+interface Props {
+  n: number;
+}
+
+interface Row {
+  branch: string;
+  name: string;
+  counted?: boolean;
+  quad?: boolean;
+}
+
+const { n } = Astro.props;
+const t = useTranslations(getLangFromUrl(Astro.url));
+
+const quad = t('fig.tree.quad');
+
+const trees: Record<'before' | 'after', Row[]> = {
+  before: [
+    { branch: '', name: t('fig.tree.scene') },
+    { branch: '└─ ', name: t('fig.tree.part') },
+    { branch: '   └─ ', name: t('fig.tree.model'), counted: true },
+    { branch: '      ├─ ', name: t('fig.tree.mesh'), counted: true },
+    { branch: '      └─ ', name: t('fig.tree.spot'), counted: true },
+    { branch: '         └─ ', name: t('fig.tree.camera'), counted: true },
+    { branch: '            └─ ', name: quad, counted: true, quad: true },
+  ],
+  after: [
+    { branch: '', name: t('fig.tree.scene') },
+    { branch: '├─ ', name: t('fig.tree.part') },
+    { branch: '│  └─ ', name: t('fig.tree.model'), counted: true },
+    { branch: '│     ├─ ', name: t('fig.tree.mesh'), counted: true },
+    { branch: '│     └─ ', name: t('fig.tree.spot'), counted: true },
+    { branch: '│        └─ ', name: t('fig.tree.camera'), counted: true },
+    { branch: '└─ ', name: quad, quad: true },
+  ],
+};
+
+const measured = {
+  before: t('fig.tree.measuredBefore'),
+  after: t('fig.tree.measuredAfter'),
+};
+---
+
+<PostFigure
+  n={n}
+  title={t('fig.tree.title')}
+  caption={t('fig.tree.caption')}
+  data-fig-tree=""
+>
+  <div class="post-fig__controls">
+    <div class="post-fig__choice" role="group" aria-label={t('fig.tree.choice')}>
+      <button class="post-btn" type="button" data-state="before" aria-pressed="true">{t('fig.tree.before')}</button>
+      <button class="post-btn" type="button" data-state="after" aria-pressed="false">{t('fig.tree.after')}</button>
+    </div>
+  </div>
+  {(['before', 'after'] as const).map((state) => (
+    <div class="tree" data-tree={state} hidden={state !== 'before'}>
+      {trees[state].map((row) => (
+        <div class:list={['tree-row', { 'tree-row--counted': row.counted }]}>
+          <span class="tree-branch" aria-hidden="true">{row.branch}</span>
+          <span class:list={['tree-name', { 'tree-name--quad': row.quad }]} data-quad={row.quad ? '' : undefined}>{row.name}</span>
+          {row.counted && <span class="sr-only">({t('fig.tree.counted')})</span>}
+        </div>
+      ))}
+    </div>
+  ))}
+  <div class="tree-result">
+    <span>{t('fig.tree.measured')}</span>
+    <strong aria-live="polite">
+      <span data-measured="before"><Powers text={measured.before} /></span>
+      <span data-measured="after" hidden><Powers text={measured.after} /></span>
+    </strong>
+  </div>
+</PostFigure>
+
+<script>
+  import '../../scripts/figures/tree';
+</script>
+
+<style>
+  .tree {
+    padding: 0.25rem 1.5rem 1rem;
+    font-family: var(--font-mono);
+  }
+
+  .tree-row {
+    display: flex;
+    min-height: 1.75rem;
+    line-height: 1.75rem;
+    padding-inline: 0.5rem;
+  }
+
+  .tree-row--counted {
+    background: color-mix(in oklab, var(--accent) 16%, transparent);
+  }
+
+  .tree-branch {
+    flex-shrink: 0;
+    white-space: pre;
+    color: var(--text-muted);
+  }
+
+  .tree-name--quad {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .tree-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    padding: 0.75rem 1.5rem;
+    border-top: 1px dashed var(--border);
+  }
+
+  .tree-result strong {
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 480px) {
+    .tree {
+      padding-inline: 0.75rem;
+      font-size: 0.75rem;
+    }
+  }
+</style>

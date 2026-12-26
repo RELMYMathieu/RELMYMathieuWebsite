@@ -1,0 +1,9 @@
+---
+interface Props {
+  tip: string;
+}
+
+const { tip } = Astro.props;
+---
+
+<span class="dashed-hint post-hint" tabindex="0" data-tip={tip}><slot /></span>

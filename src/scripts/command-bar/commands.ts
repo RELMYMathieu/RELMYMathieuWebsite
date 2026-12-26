@@ -22,6 +22,7 @@ function extractPostText(root: Element): string {
 
   function walk(node: Element): void {
     if (node.tagName === 'SCRIPT' || node.tagName === 'STYLE') return;
+    if (node.classList.contains('post-fig')) return;
     if (BLOCK_TAGS.has(node.tagName)) {
       const text = node.textContent?.replace(/\s+/g, ' ').trim();
       if (text) lines.push(text);

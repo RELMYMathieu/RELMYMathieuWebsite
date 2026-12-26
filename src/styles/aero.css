@@ -81,6 +81,8 @@
 
   /* accents */
   --accent: oklch(0.555 0.155 233);
+  --callout: oklch(0.52 0.20 27);
+  --callout-ok: oklch(0.50 0.13 150);
 
   /* code syntax */
   --syntax-keyword: oklch(0.42 0.16 262);

@@ -1,0 +1,23 @@
+---
+import Powers from './Powers.astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+
+interface Props {
+  n: number;
+  title: string;
+  caption: string;
+  [attr: `data-${string}`]: string | undefined;
+}
+
+const { n, title, caption, ...attrs } = Astro.props;
+const t = useTranslations(getLangFromUrl(Astro.url));
+---
+
+<figure class="post-fig" {...attrs}>
+  <div class="post-fig__bar">
+    <span class="post-fig__num">{t('post.figure').replace('{n}', String(n))}</span>
+    <span class="post-fig__title"><Powers text={title} /></span>
+  </div>
+  <slot />
+  <figcaption>{caption}</figcaption>
+</figure>

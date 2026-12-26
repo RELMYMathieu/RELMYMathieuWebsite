@@ -640,6 +640,10 @@
   background-position: left 0.28em;
 }
 
+[data-theme='aero'] body .back-link__arrow {
+  display: none;
+}
+
 [data-theme='aero'] body .back-link:hover {
   color: oklch(0.676 0.176 252);
 }

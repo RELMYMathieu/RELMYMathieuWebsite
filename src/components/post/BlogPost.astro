@@ -32,7 +32,7 @@ const meta = [
 
 <Layout title={title} description={description} langPaths={langPaths}>
   <div class="post blog-page">
-    <a href={translatePath('/blog')} class="back-link">{t('blog.back')}</a>
+    <a href={translatePath('/blog')} class="back-link"><span class="back-link__arrow" aria-hidden="true">← </span>{t('blog.back')}</a>
 
     <Section bleed still class="post-header">
       <p class="prompt-line" aria-hidden="true">relmymathieu@web:~/blog$ cat {slug}</p>
@@ -69,7 +69,7 @@ const meta = [
     </article>
 
     <div class="post-end">
-      <a href={translatePath('/blog')} class="back-link">{t('blog.back')}</a>
+      <a href={translatePath('/blog')} class="back-link"><span class="back-link__arrow" aria-hidden="true">← </span>{t('blog.back')}</a>
       <a href="#top" class="post-top"><span aria-hidden="true">↑ </span>{t('post.backToTop')}</a>
     </div>
   </div>

@@ -40,6 +40,11 @@ const trees: Record<'before' | 'after', Row[]> = {
   ],
 };
 
+const CELLS: Record<string, string> = { '│': 'pipe', '├': 'tee', '└': 'end' };
+
+const cells = (branch: string) =>
+  (branch.match(/.{3}/g) ?? []).map((cell) => CELLS[cell[0]]);
+
 const measured = {
   before: t('fig.tree.measuredBefore'),
   after: t('fig.tree.measuredAfter'),
@@ -50,14 +55,18 @@ const measured = {
   <div class="trees">
     {(['before', 'after'] as const).map((state) => (
       <div class="tree">
-        <p class="tree-state">{t(`fig.tree.${state}`)}</p>
-        {trees[state].map((row) => (
-          <div class:list={['tree-row', { 'tree-row--counted': row.counted }]}>
-            <span class="tree-branch" aria-hidden="true">{row.branch}</span>
-            <span class:list={[{ 'tree-name--quad': row.quad }]}>{row.name}</span>
-            {row.counted && <span class="sr-only">({t('fig.tree.counted')})</span>}
-          </div>
-        ))}
+        <div class="tree-body">
+          <p class="tree-state">{t(`fig.tree.${state}`)}</p>
+          {trees[state].map((row) => (
+            <div class:list={['tree-row', { 'tree-row--counted': row.counted }]}>
+              {cells(row.branch).map((kind) => (
+                <span class:list={['tree-cell', kind && `tree-cell--${kind}`]} aria-hidden="true"></span>
+              ))}
+              <span class:list={[{ 'tree-name--quad': row.quad }]}>{row.name}</span>
+              {row.counted && <span class="sr-only">({t('fig.tree.counted')})</span>}
+            </div>
+          ))}
+        </div>
         <p class="tree-result">
           <span>{t('fig.tree.measured')}</span>
           <strong><Powers text={measured[state]} /></strong>
@@ -75,13 +84,19 @@ const measured = {
   }
 
   .tree {
+    --pad-start: 1.5rem;
+    --pad-end: 0.75rem;
     min-width: 0;
-    padding: 0.75rem 0.75rem 0.75rem 1.5rem;
   }
 
   .tree + .tree {
-    padding-inline: 0.75rem 1.5rem;
+    --pad-start: 0.75rem;
+    --pad-end: 1.5rem;
     border-left: 1px dashed var(--border);
+  }
+
+  .tree-body {
+    padding: 1rem var(--pad-end) 1.25rem var(--pad-start);
   }
 
   .tree-state {
@@ -101,10 +116,34 @@ const measured = {
     background: color-mix(in oklab, var(--accent) 16%, transparent);
   }
 
-  .tree-branch {
-    flex-shrink: 0;
-    white-space: pre;
-    color: var(--text-muted);
+  .tree-cell {
+    position: relative;
+    flex: 0 0 3ch;
+  }
+
+  .tree-cell--pipe::before,
+  .tree-cell--tee::before,
+  .tree-cell--end::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0.5ch;
+    border-left: 1px solid var(--text-muted);
+  }
+
+  .tree-cell--end::before {
+    bottom: 50%;
+  }
+
+  .tree-cell--tee::after,
+  .tree-cell--end::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0.5ch;
+    width: 1.75ch;
+    border-top: 1px solid var(--text-muted);
   }
 
   .tree-name--quad {
@@ -121,8 +160,9 @@ const measured = {
     align-items: baseline;
     justify-content: space-between;
     gap: 0.25rem 1rem;
-    margin-top: 0.75rem;
-    padding-inline: 0.5rem;
+    padding-block: 0.85rem;
+    padding-inline: calc(var(--pad-start) + 0.5rem) calc(var(--pad-end) + 0.5rem);
+    border-top: 1px dashed var(--border);
   }
 
   .tree-result strong {
@@ -139,7 +179,8 @@ const measured = {
 
     .tree,
     .tree + .tree {
-      padding-inline: 0.75rem;
+      --pad-start: 0.75rem;
+      --pad-end: 0.75rem;
     }
 
     .tree + .tree {

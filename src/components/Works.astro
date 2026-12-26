@@ -106,7 +106,7 @@ const works = await Promise.all(
         </div>
         <div class="ww-links">
           {w.links.map((l) => (
-            <a href={l.href} aria-label={l.label} target="_blank" rel="noopener noreferrer" class="ww-link">{l.label}</a>
+            <a href={l.href} aria-label={l.label} target="_blank" rel="noopener noreferrer" class="ww-link"><span class="ww-link__arrow" aria-hidden="true">→ </span>{l.label}</a>
           ))}
         </div>
         <p class="ww-stack">{w.stack}</p>

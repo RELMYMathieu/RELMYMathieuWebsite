@@ -640,7 +640,7 @@
   background-position: left 0.28em;
 }
 
-[data-theme='aero'] body .back-link__arrow {
+[data-theme='aero'] body :is(.back-link__arrow, .ww-link__arrow) {
   display: none;
 }
 

@@ -3,7 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import { getLangFromUrl, useTranslations, useTranslatedPath, getRawPath } from '../i18n/utils';
-import { LOCALES, getLocale } from '../i18n/config';
+import { LOCALES, getLocale, type Lang } from '../i18n/config';
 import { THEMES, DEFAULT_THEME, THEME_STORAGE_KEY } from '../theme/config';
 import CommandBar from '../components/CommandBar.astro';
 import ThemePicker from '../components/ThemePicker.astro';
@@ -18,11 +18,13 @@ const moodHours = [...PHASE_BY_HOUR];
 interface Props {
   title: string;
   description?: string;
+  langPaths?: Partial<Record<Lang, string>>;
 }
 
 const {
   title,
   description = "Relmy Mathieu's personal site, CS student, dev, nerd.",
+  langPaths = {},
 } = Astro.props;
 
 const lang = getLangFromUrl(Astro.url);
@@ -32,7 +34,7 @@ const translatePath = useTranslatedPath(lang);
 const rawPath = getRawPath(Astro.url, lang);
 const langLinks = LOCALES.map((l) => ({
   ...l,
-  href: useTranslatedPath(l.code)(rawPath),
+  href: useTranslatedPath(l.code)(langPaths[l.code] ?? rawPath),
   active: l.code === lang,
 }));
 
@@ -215,6 +217,7 @@ const homeRest = homeSlash === -1 ? '' : homeLabel.slice(homeSlash);
                 href={l.href}
                 role="menuitem"
                 lang={l.htmlLang}
+                data-lang={l.code}
                 class:list={['dropdown-option', { 'dropdown-option--active': l.active }]}
                 aria-current={l.active ? 'page' : undefined}
                 aria-label={t('lang.switchTo').replace('{name}', l.label)}

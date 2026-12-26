@@ -36,7 +36,8 @@ export function goBlog(): void {
 }
 
 export function goLang(target: Lang): void {
-  navigate(langPath(target));
+  const link = document.querySelector<HTMLAnchorElement>(`#lang-menu [data-lang='${target}']`);
+  navigate(link?.getAttribute('href') ?? langPath(target));
 }
 
 export type CdTarget = { kind: 'home' } | { kind: 'blog' };

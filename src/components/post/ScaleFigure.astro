@@ -30,15 +30,14 @@ const bar = (metres: number) => {
 const rows: Row[] = [
   { metres: 1, name: t('fig.scale.square'), size: t('fig.scale.squareSize'), aside: t('fig.scale.squareAside'), note: t('fig.scale.squareNote'), tone: 'ok' },
   { metres: 45.6, name: t('fig.scale.booster'), size: t('fig.scale.boosterSize') },
-  { metres: 1.2e6, name: t('fig.scale.kerbin'), size: t('fig.scale.kerbinSize') },
-  { metres: 2.72e10, name: t('fig.scale.kerbinOrbit'), size: t('fig.scale.kerbinOrbitSize') },
-  { metres: 1.802e11, name: t('fig.scale.eelooOrbit'), size: t('fig.scale.eelooOrbitSize') },
+  { metres: 6e5, name: t('fig.scale.kerbin'), size: t('fig.scale.kerbinSize'), aside: t('fig.scale.kerbinAside') },
+  { metres: 6e6, name: t('fig.scale.jool'), size: t('fig.scale.joolSize'), aside: t('fig.scale.joolAside') },
   { metres: 9.461e15, name: t('fig.scale.lightYear'), size: t('fig.scale.lightYearSize') },
   { metres: 1e18, name: t('fig.scale.square'), size: t('fig.scale.boundsSize'), aside: t('fig.scale.boundsAside'), note: t('fig.scale.boundsNote'), tone: 'bad' },
 ];
 ---
 
-<PostFigure n={n} title={t('fig.scale.title')} caption={t('fig.scale.caption')}>
+<PostFigure n={n} title={t('fig.scale.title')}>
   <div class="scale" role="list">
     {rows.map((row) => (
       <div class:list={['scale-row', row.tone && `scale-row--key scale-row--${row.tone}`]} role="listitem">

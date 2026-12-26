@@ -46,46 +46,48 @@ const measured = {
 };
 ---
 
-<PostFigure
-  n={n}
-  title={t('fig.tree.title')}
-  caption={t('fig.tree.caption')}
-  data-fig-tree=""
->
-  <div class="post-fig__controls">
-    <div class="post-fig__choice" role="group" aria-label={t('fig.tree.choice')}>
-      <button class="post-btn" type="button" data-state="before" aria-pressed="true">{t('fig.tree.before')}</button>
-      <button class="post-btn" type="button" data-state="after" aria-pressed="false">{t('fig.tree.after')}</button>
-    </div>
-  </div>
-  {(['before', 'after'] as const).map((state) => (
-    <div class="tree" data-tree={state} hidden={state !== 'before'}>
-      {trees[state].map((row) => (
-        <div class:list={['tree-row', { 'tree-row--counted': row.counted }]}>
-          <span class="tree-branch" aria-hidden="true">{row.branch}</span>
-          <span class:list={['tree-name', { 'tree-name--quad': row.quad }]} data-quad={row.quad ? '' : undefined}>{row.name}</span>
-          {row.counted && <span class="sr-only">({t('fig.tree.counted')})</span>}
-        </div>
-      ))}
-    </div>
-  ))}
-  <div class="tree-result">
-    <span>{t('fig.tree.measured')}</span>
-    <strong aria-live="polite">
-      <span data-measured="before"><Powers text={measured.before} /></span>
-      <span data-measured="after" hidden><Powers text={measured.after} /></span>
-    </strong>
+<PostFigure n={n} title={t('fig.tree.title')} caption={t('fig.tree.caption')}>
+  <div class="trees">
+    {(['before', 'after'] as const).map((state) => (
+      <div class="tree">
+        <p class="tree-state">{t(`fig.tree.${state}`)}</p>
+        {trees[state].map((row) => (
+          <div class:list={['tree-row', { 'tree-row--counted': row.counted }]}>
+            <span class="tree-branch" aria-hidden="true">{row.branch}</span>
+            <span class:list={[{ 'tree-name--quad': row.quad }]}>{row.name}</span>
+            {row.counted && <span class="sr-only">({t('fig.tree.counted')})</span>}
+          </div>
+        ))}
+        <p class="tree-result">
+          <span>{t('fig.tree.measured')}</span>
+          <strong><Powers text={measured[state]} /></strong>
+        </p>
+      </div>
+    ))}
   </div>
 </PostFigure>
 
-<script>
-  import '../../scripts/figures/tree';
-</script>
-
 <style>
-  .tree {
-    padding: 0.25rem 1.5rem 1rem;
+  .trees {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     font-family: var(--font-mono);
+  }
+
+  .tree {
+    min-width: 0;
+    padding: 0.75rem 0.75rem 0.75rem 1.5rem;
+  }
+
+  .tree + .tree {
+    padding-inline: 0.75rem 1.5rem;
+    border-left: 1px dashed var(--border);
+  }
+
+  .tree-state {
+    margin-bottom: 0.5rem;
+    padding-inline: 0.5rem;
+    font-weight: 700;
   }
 
   .tree-row {
@@ -118,21 +120,31 @@ const measured = {
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.25rem 1.5rem;
-    padding: 0.75rem 1.5rem;
-    border-top: 1px dashed var(--border);
+    gap: 0.25rem 1rem;
+    margin-top: 0.75rem;
+    padding-inline: 0.5rem;
   }
 
   .tree-result strong {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
 
-  @media (max-width: 480px) {
-    .tree {
-      padding-inline: 0.75rem;
+  @media (max-width: 760px) {
+    .trees {
+      grid-template-columns: 1fr;
       font-size: 0.75rem;
+    }
+
+    .tree,
+    .tree + .tree {
+      padding-inline: 0.75rem;
+    }
+
+    .tree + .tree {
+      border-top: 1px dashed var(--border);
+      border-left: 0;
     }
   }
 </style>

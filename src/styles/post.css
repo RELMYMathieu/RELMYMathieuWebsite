@@ -344,13 +344,6 @@ html:has(.post) {
   background: var(--code-bg);
 }
 
-.post-btn[aria-pressed='true'] {
-  font-weight: 700;
-  background: var(--code-bg);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .post-fig {
   line-height: 1.5;
   font-size: 0.8125rem;
@@ -377,21 +370,6 @@ html:has(.post) {
   padding: 0.75rem 1.5rem;
   border-top: 1px dashed var(--border);
   color: var(--text-muted);
-}
-
-.post-fig__controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  padding: 0.75rem 1.5rem;
-}
-
-.post-fig__choice {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.5rem;
 }
 
 .post-end {

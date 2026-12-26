@@ -1,0 +1,24 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+
+type Props = HTMLAttributes<'pre'> & { 'data-title'?: string; 'data-language'?: string };
+
+const { 'data-title': title, ...attrs } = Astro.props;
+const t = useTranslations(getLangFromUrl(Astro.url));
+---
+
+<div class="post-code">
+  <div class="post-code__bar">
+    <span class="post-code__title">{title ?? attrs['data-language']}</span>
+    <button
+      class="post-btn"
+      type="button"
+      data-code-copy
+      data-copied={t('post.copied')}
+      data-failed={t('post.copyFailed')}
+      aria-label={t('post.copyLabel')}
+    ><span aria-live="polite">{t('post.copy')}</span></button>
+  </div>
+  <pre {...attrs}><slot /></pre>
+</div>

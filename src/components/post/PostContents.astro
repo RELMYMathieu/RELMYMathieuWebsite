@@ -1,0 +1,17 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+---
+
+<ol class="post-toc" role="list">
+  {headings.map((h) => (
+    <li>
+      <a class="post-toc__link" href={`#${h.slug}`} data-toc-link={h.slug}>{h.text}</a>
+    </li>
+  ))}
+</ol>

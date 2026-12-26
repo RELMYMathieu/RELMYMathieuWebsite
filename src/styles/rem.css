@@ -32,6 +32,12 @@
   /* accent */
   --accent: oklch(0.52 0.15 210);
 
+  /* code syntax */
+  --syntax-keyword: oklch(0.40 0.13 262);
+  --syntax-string: oklch(0.38 0.09 155);
+  --syntax-function: oklch(0.38 0.10 225);
+  --syntax-constant: oklch(0.40 0.14 320);
+
   /* dashed-hint tooltips */
   --hint-border: oklch(0.52 0.15 210);
   --hint-bg: oklch(0.235 0.030 256);

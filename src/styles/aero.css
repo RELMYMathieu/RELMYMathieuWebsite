@@ -82,6 +82,12 @@
   /* accents */
   --accent: oklch(0.555 0.155 233);
 
+  /* code syntax */
+  --syntax-keyword: oklch(0.42 0.16 262);
+  --syntax-string: oklch(0.42 0.10 150);
+  --syntax-function: oklch(0.42 0.10 225);
+  --syntax-constant: oklch(0.42 0.16 320);
+
   /* hint tokens */
   --hint-border: oklch(0.475 0.145 240);
   --hint-bg: oklch(0.995 0.008 100);

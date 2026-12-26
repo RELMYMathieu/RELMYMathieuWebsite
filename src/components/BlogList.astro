@@ -1,0 +1,165 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Section from './Section.astro';
+import { useTranslations, useTranslatedPath, type Lang } from '../i18n/utils';
+import { formatPostDate, getPosts, postSlug, readingMinutes } from '../utils/posts';
+
+interface Props {
+  lang: Lang;
+  description?: string;
+}
+
+const { lang, description } = Astro.props;
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+const posts = (await getPosts(lang)).map((p) => ({
+  slug: postSlug(p.id),
+  title: p.data.title,
+  description: p.data.description,
+  published: p.data.published,
+  minutes: readingMinutes(p.body),
+}));
+---
+
+<Layout title={t('blog.title')} description={description}>
+  <div class="blog-page">
+    <Section bleed still>
+      <p class="prompt-line" aria-hidden="true">relmymathieu@web:~/blog$ dir</p>
+      <h1 class="text-2xl font-bold mb-1">{t('blog.title')}</h1>
+      <p class="blog-tagline text-subtle text-sm">
+        {t('blog.subtitle')}
+        <a class="blog-feed" href={translatePath('/rss.xml')} aria-label={t('blog.feedLabel')}>{t('blog.feed')}</a>
+      </p>
+    </Section>
+
+    {posts.length === 0 ? (
+      <Section bleed dashed still>
+        <p class="text-sm text-subtle">{t('blog.empty')}</p>
+      </Section>
+    ) : (
+      <Section bleed still>
+        <ul class="blog-list" role="list">
+          {posts.map((p) => (
+            <li>
+              <a class="blog-list-item" href={translatePath(`/blog/${p.slug}`)}>
+                <span class="blog-list-title blog-title" transition:name={`post-${p.slug}`}>{p.title}</span>
+                <span class="blog-list-open" aria-hidden="true">{t('blog.open')}</span>
+                {p.description && <span class="blog-list-desc">{p.description}</span>}
+                <span class="blog-list-date">
+                  {p.published && <span>{formatPostDate(p.published, lang)}</span>}
+                  <span>{t('post.readTime').replace('{n}', String(p.minutes))}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    )}
+  </div>
+</Layout>
+
+<style>
+  .blog-tagline {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .blog-feed {
+    color: var(--text-subtle);
+    transition: color 0.15s ease;
+  }
+
+  .blog-feed:hover {
+    color: var(--text-main);
+    text-decoration: underline;
+  }
+
+  .blog-list {
+    list-style: none;
+    padding: 0;
+    margin: -0.75rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .blog-list-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0.4rem 1rem;
+    padding: 1rem 0.75rem;
+    margin-inline: -0.75rem;
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px dashed var(--border);
+    border-radius: var(--radius);
+    transition: border-color 0.18s ease;
+    isolation: isolate;
+  }
+
+  .blog-list li:last-child .blog-list-item {
+    border-bottom-color: transparent;
+  }
+
+  .blog-list-item::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: linear-gradient(90deg, var(--sheen), transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: -1;
+    transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .blog-list-item:hover {
+    border-color: var(--border-hover);
+  }
+
+  .blog-list-item:hover::before,
+  .blog-list-item:hover .blog-list-open {
+    opacity: 1;
+  }
+
+  .blog-list-item:focus-visible {
+    outline: 2px dashed currentColor;
+    outline-offset: 3px;
+  }
+
+  .blog-list-title {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .blog-list-desc {
+    grid-column: 1 / -1;
+    max-width: 62ch;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .blog-list-date {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    font-size: 0.75rem;
+    color: var(--text-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .blog-list-open {
+    font-size: 0.75rem;
+    opacity: 0.6;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+  }
+</style>

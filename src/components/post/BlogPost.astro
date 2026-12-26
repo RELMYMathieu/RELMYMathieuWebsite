@@ -1,0 +1,80 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Section from '../Section.astro';
+import PostContents from './PostContents.astro';
+import PostPre from './PostPre.astro';
+import '../../styles/post.css';
+import { useTranslations, useTranslatedPath, type Lang } from '../../i18n/utils';
+import { formatPostDate, getPostLangPaths, postSlug, readingMinutes, type Post } from '../../utils/posts';
+
+interface Props {
+  post: Post;
+  lang: Lang;
+}
+
+const { post, lang } = Astro.props;
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+const slug = postSlug(post.id);
+const { title, description, published, lastUpdated } = post.data;
+const { Content, headings } = await render(post);
+const sections = headings.filter((h) => h.depth === 2);
+const langPaths = await getPostLangPaths(slug);
+
+const meta = [
+  published && t('blog.published').replace('{date}', formatPostDate(published, lang)),
+  lastUpdated && t('blog.lastUpdated').replace('{date}', formatPostDate(lastUpdated, lang)),
+  t('post.readTime').replace('{n}', String(readingMinutes(post.body))),
+].filter(Boolean);
+---
+
+<Layout title={title} description={description} langPaths={langPaths}>
+  <div class="post blog-page">
+    <a href={translatePath('/blog')} class="back-link">{t('blog.back')}</a>
+
+    <Section bleed still class="post-header">
+      <p class="prompt-line" aria-hidden="true">relmymathieu@web:~/blog$ cat {slug}</p>
+      <h1 class="post-title blog-title" transition:name={`post-${slug}`}>{title}</h1>
+      {description && <p class="post-lede">{description}</p>}
+      <p class="post-meta">
+        {meta.map((item) => <span>{item}</span>)}
+      </p>
+    </Section>
+
+    {sections.length > 1 && (
+      <Fragment>
+        <details class="post-toc-fold">
+          <summary>{t('post.contents')}</summary>
+          <nav class="post-toc-fold__menu" aria-label={t('post.contents')}>
+            <a class="post-toc__link" href="#top"><span aria-hidden="true">↑ </span>{t('post.backToTop')}</a>
+            <PostContents headings={sections} />
+          </nav>
+        </details>
+        <div class="post-rail">
+          <nav class="post-rail__panel" aria-label={t('post.contents')}>
+            <a class="post-rail__title" href="#top">
+              <span>{t('post.contents')}</span>
+              <span class="post-rail__top"><span aria-hidden="true">↑ </span>{t('post.top')}</span>
+            </a>
+            <PostContents headings={sections} />
+          </nav>
+        </div>
+      </Fragment>
+    )}
+
+    <article class="prose-mdx prose-post">
+      <Content components={{ pre: PostPre }} />
+    </article>
+
+    <div class="post-end">
+      <a href={translatePath('/blog')} class="back-link">{t('blog.back')}</a>
+      <a href="#top" class="post-top"><span aria-hidden="true">↑ </span>{t('post.backToTop')}</a>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  import '../../scripts/post';
+</script>

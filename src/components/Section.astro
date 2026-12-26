@@ -5,9 +5,10 @@ interface Props {
   bare?: boolean;
   bleed?: boolean;
   delay?: number;
+  still?: boolean;
 }
 
-const { class: className, dashed = false, bare = false, bleed = false, delay = 0 } = Astro.props;
+const { class: className, dashed = false, bare = false, bleed = false, delay = 0, still = false } = Astro.props;
 ---
 
 <section
@@ -18,8 +19,8 @@ const { class: className, dashed = false, bare = false, bleed = false, delay = 0
     bleed && 'section-card--bleed',
     className,
   ]}
-  data-fade-in
-  data-fade-delay={delay}
+  data-fade-in={still ? undefined : ''}
+  data-fade-delay={still ? undefined : delay}
 >
   <slot />
 </section>

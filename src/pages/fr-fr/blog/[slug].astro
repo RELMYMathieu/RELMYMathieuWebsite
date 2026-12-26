@@ -1,75 +1,10 @@
 ---
-import Layout from '../../../layouts/Layout.astro';
-import { useTranslations } from '../../../i18n/utils';
-import { getCollection, render } from 'astro:content';
+import BlogPost from '../../../components/post/BlogPost.astro';
+import { getPostPaths } from '../../../utils/posts';
 
-const lang = 'fr-fr';
-const t = useTranslations(lang);
-
-export async function getStaticPaths() {
-  const posts = await getCollection('blog', (e) => e.id.endsWith('/fr-fr'));
-  return posts.map((p) => ({
-    params: { slug: p.id.replace(/\/[^/]+$/, '') },
-    props: { post: p },
-  }));
-}
+export const getStaticPaths = () => getPostPaths('fr-fr');
 
 const { post } = Astro.props;
-const { Content } = await render(post);
-
-const dateFmt = new Intl.DateTimeFormat('fr-FR', { year: 'numeric', month: 'short', day: 'numeric' });
 ---
 
-<Layout title={post.data.title}>
-  <a href="/fr-fr/blog" class="back-link" data-fade-in data-fade-delay="0">{t('blog.back')}</a>
-  <article class="prose-mdx prose-post" data-fade-in data-fade-delay="0.05">
-    <header class="mb-8">
-      <h1 class="text-3xl font-bold leading-tight mb-2">{post.data.title}</h1>
-      <p class="post-meta">
-        {post.data.published && (
-          <span>{t('blog.published').replace('{date}', dateFmt.format(post.data.published))}</span>
-        )}
-        <span class="post-meta-sep">·</span>
-        {post.data.lastUpdated ? (
-          <span>{t('blog.lastUpdated').replace('{date}', dateFmt.format(post.data.lastUpdated))}</span>
-        ) : (
-          <span class="post-meta-empty">{t('blog.notUpdated')}</span>
-        )}
-      </p>
-    </header>
-    <Content />
-  </article>
-</Layout>
-
-<style>
-  .back-link {
-    display: inline-block;
-    font-size: 0.8125rem;
-    color: var(--text-subtle);
-    margin-bottom: 1.5rem;
-    transition: color 0.15s ease;
-  }
-
-  .back-link:hover {
-    color: var(--text-main);
-    text-decoration: underline;
-  }
-
-  .post-meta {
-    font-size: 0.8125rem;
-    color: var(--text-subtle);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: baseline;
-  }
-
-  .post-meta-sep {
-    opacity: 0.5;
-  }
-
-  .post-meta-empty {
-    font-style: italic;
-    opacity: 0.7;
-  }
-</style>
+<BlogPost post={post} lang="fr-fr" />

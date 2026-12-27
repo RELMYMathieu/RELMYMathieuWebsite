@@ -26,7 +26,6 @@
   --well-bg: rgba(0, 0, 0, 0.3);
   --code-bg: rgba(255, 255, 255, 0.05);
   --scrim: rgba(0, 0, 0, 0.32);
-  --scrim-heavy: rgba(0, 0, 0, 0.85);
 
   /* accent */
   --accent: #4ade80;
@@ -43,10 +42,6 @@
   --hint-border: #9ca3af;
   --hint-bg: #0a0a0a;
   --hint-fg: #f4f4f5;
-
-  /* image lightbox */
-  --lightbox-img-border: #52525b;
-  --lightbox-caption: #e4e4e7;
 
   /* window shell */
   --ww-bg: #1e1e23;

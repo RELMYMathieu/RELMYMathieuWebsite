@@ -2,17 +2,25 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
+interface Slide {
+  name: string;
+  date: string;
+  image: ImageMetadata;
+  alt: string;
+  caption: string;
+}
+
 interface Props {
   id: string;
   title: string;
   path: string;
-  caption: string;
+  slides: Slide[];
   closeLabel: string;
-  image: ImageMetadata;
-  imageAlt: string;
+  prevLabel: string;
+  nextLabel: string;
 }
 
-const { id, title, path, caption, closeLabel, image, imageAlt } = Astro.props;
+const { id, title, path, slides, closeLabel, prevLabel, nextLabel } = Astro.props;
 ---
 
 <dialog
@@ -32,12 +40,54 @@ const { id, title, path, caption, closeLabel, image, imageAlt } = Astro.props;
         type="button"
         aria-label={closeLabel}
         data-lightbox-close
-      >[x]</button>
+      >[×]</button>
     </div>
   </div>
   <div class="ww-body lightbox-body">
-    <Image src={image} alt={imageAlt} class="lightbox-img" loading="lazy" decoding="async" />
-    <p id={`${id}-caption`} class="lightbox-caption">{caption}</p>
+    <div class="lightbox-list">
+      <p class="lightbox-prompt" aria-hidden="true">{path}$ ls</p>
+      <ul role="list">
+        {slides.map((slide, i) => (
+          <li>
+            <button
+              class="lightbox-file"
+              type="button"
+              aria-current={i === 0 ? 'true' : undefined}
+              data-lightbox-file
+            >
+              <span class="lightbox-file__mark" aria-hidden="true">&gt;</span>
+              <span class="lightbox-file__name">{slide.name}</span>
+              <span class="lightbox-file__date">{slide.date}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="lightbox-stage">
+      <div class="lightbox-track" tabindex="-1" data-lightbox-track>
+        {slides.map((slide, i) => (
+          <div class="lightbox-slide" data-lightbox-slide inert={i !== 0}>
+            <Image
+              src={slide.image}
+              alt={slide.alt}
+              class="lightbox-img"
+              widths={[640, 960, 1440, 1920]}
+              sizes="(max-width: 700px) 100vw, 800px"
+              quality={85}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        ))}
+      </div>
+      <button class="lightbox-arrow lightbox-arrow--prev" type="button" aria-label={prevLabel} data-lightbox-prev>[&lt;]</button>
+      <button class="lightbox-arrow lightbox-arrow--next" type="button" aria-label={nextLabel} data-lightbox-next>[&gt;]</button>
+    </div>
+    <div id={`${id}-caption`} class="lightbox-captions" aria-live="polite">
+      {slides.map((slide, i) => (
+        <p class:list={['lightbox-caption', i === 0 && 'is-current']} data-lightbox-caption>{slide.caption}</p>
+      ))}
+    </div>
   </div>
 </dialog>
 
@@ -47,12 +97,13 @@ const { id, title, path, caption, closeLabel, image, imageAlt } = Astro.props;
 
 <style>
   .lightbox {
-    width: min(720px, calc(100vw - 4rem));
+    width: min(1040px, calc(100vw - 4rem));
     max-width: none;
     max-height: 90vh;
     padding: 0;
     margin: auto;
     color: var(--ww-fg);
+    font-size: 0.8125rem;
     background: transparent;
     border: 1px solid var(--border);
     border-radius: var(--ww-radius, var(--console-radius, var(--radius-lg)));
@@ -69,7 +120,7 @@ const { id, title, path, caption, closeLabel, image, imageAlt } = Astro.props;
 
   .lightbox[open] {
     display: grid;
-    grid-template-rows: auto 1fr;
+    grid-template: auto 1fr / minmax(0, 1fr);
     opacity: 1;
     scale: 1;
   }
@@ -103,7 +154,7 @@ const { id, title, path, caption, closeLabel, image, imageAlt } = Astro.props;
   }
 
   .lightbox[open]::backdrop {
-    background: var(--scrim-heavy);
+    background: var(--scrim);
     backdrop-filter: blur(4px) saturate(130%);
   }
 
@@ -127,39 +178,207 @@ const { id, title, path, caption, closeLabel, image, imageAlt } = Astro.props;
     font-weight: inherit;
   }
 
+  .lightbox .ww-titlebar__prompt,
+  .lightbox .ww-titlebar__path {
+    line-height: 1.5;
+  }
+
   .lightbox-body {
-    gap: 0.75rem;
-    padding: 0.75rem;
+    display: grid;
+    grid-template:
+      'list stage' auto
+      'list caption' 1fr / 15.5rem minmax(0, 1fr);
+  }
+
+  .lightbox-list {
+    grid-area: list;
+    padding: 0.8rem 0.875rem;
+    border-right: 1px solid var(--border);
+    color: var(--ww-muted);
+    user-select: none;
+  }
+
+  .lightbox-list ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .lightbox-prompt {
+    margin-bottom: 0.4rem;
+    font-size: 0.75rem;
+    opacity: 0.8;
+  }
+
+  .lightbox-file {
+    display: grid;
+    grid-template-columns: 1ch minmax(0, 1fr);
+    gap: 0.15rem 0.6rem;
+    width: 100%;
+    padding: 0.65rem 0;
+    font: inherit;
+    line-height: 1.4;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: none;
+    border-bottom: 1px dashed var(--border);
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+
+  .lightbox-file__mark {
+    color: var(--ww-prompt);
+    visibility: hidden;
+  }
+
+  .lightbox-file__name {
+    overflow-wrap: anywhere;
+  }
+
+  .lightbox-file__date {
+    grid-column: 2;
+    font-size: 0.6875rem;
+  }
+
+  .lightbox-file:hover,
+  .lightbox-file[aria-current='true'] {
+    color: var(--ww-fg);
+  }
+
+  .lightbox-file[aria-current='true'] .lightbox-file__mark {
+    visibility: visible;
+  }
+
+  .lightbox-stage {
+    grid-area: stage;
+    position: relative;
+    min-width: 0;
+    background: var(--well-bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .lightbox-track {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .lightbox-slide {
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
 
   .lightbox-img {
     display: block;
     width: 100%;
     height: auto;
-    max-height: min(68vh, 620px);
+    aspect-ratio: 1.903;
+    max-height: calc(100dvh - 10.5rem);
     object-fit: contain;
-    padding: 0.5rem;
-    background: var(--well-bg);
-    border: 1px solid var(--lightbox-img-border);
-    border-radius: var(--radius);
+    user-select: none;
+  }
+
+  .lightbox-arrow {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 20%;
+    padding: 0 1.1rem;
+    font: inherit;
+    font-size: 1.05rem;
+    color: #ffffff;
+    text-shadow: 0 0 3px #000000, 0 0 8px #000000, 0 0 14px #000000;
+    background: none;
+    border: none;
+    cursor: pointer;
+    user-select: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .lightbox-arrow--prev {
+    left: 0;
+    text-align: left;
+  }
+
+  .lightbox-arrow--next {
+    right: 0;
+    text-align: right;
+  }
+
+  .lightbox-stage:hover .lightbox-arrow {
+    opacity: 0.75;
+  }
+
+  .lightbox-stage .lightbox-arrow:hover,
+  .lightbox-arrow:focus-visible {
+    opacity: 1;
+  }
+
+  .lightbox-file:focus-visible,
+  .lightbox-arrow:focus-visible {
+    outline: 2px dashed currentColor;
+    outline-offset: -3px;
+  }
+
+  .lightbox-file:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .lightbox-captions {
+    grid-area: caption;
+    display: grid;
+    align-content: center;
+    padding: 0.75rem 0.875rem;
+    line-height: 1.6;
   }
 
   .lightbox-caption {
-    padding-top: 0.6rem;
-    border-top: 1px dashed var(--border);
-    color: var(--lightbox-caption);
-    font-size: 0.75rem;
-    line-height: 1.5;
+    grid-area: 1 / 1;
     text-wrap: pretty;
+    visibility: hidden;
   }
 
-  @media (max-width: 560px) {
+  .lightbox-caption.is-current {
+    visibility: visible;
+  }
+
+  @media (hover: none) {
+    .lightbox-arrow {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
     .lightbox {
       width: calc(100vw - 1.5rem);
     }
 
     .lightbox-body {
-      padding: 0.5rem;
+      grid-template: 'stage' 'caption' 'list' / minmax(0, 1fr);
+    }
+
+    .lightbox-list {
+      border-right: none;
+      border-top: 1px dashed var(--border);
+    }
+
+    .lightbox-file {
+      grid-template-columns: 1ch minmax(0, 1fr) auto;
+      align-items: baseline;
+    }
+
+    .lightbox-file__date {
+      grid-column: auto;
+    }
+
+    li:last-child .lightbox-file {
+      border-bottom: none;
     }
   }
 

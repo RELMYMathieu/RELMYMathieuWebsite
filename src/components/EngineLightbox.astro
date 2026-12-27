@@ -1,6 +1,9 @@
 ---
 import Lightbox from './Lightbox.astro';
 import vulkanTriangle from '../images/vulkan-triangle.webp';
+import sponzaIvy from '../images/sponza-ivy.webp';
+import sponzaCourtyard from '../images/sponza-courtyard.webp';
+import { getLocale } from '../i18n/config';
 import { useTranslations, type Lang } from '../i18n/utils';
 
 interface Props {
@@ -9,14 +12,45 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+
+const monthYear = new Intl.DateTimeFormat(getLocale(lang).htmlLang, {
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const formatMonth = (date: string) => monthYear.format(new Date(date)).toLowerCase();
+
+const slides = [
+  {
+    name: 'first-triangle.webp',
+    date: formatMonth('2026-03-31'),
+    image: vulkanTriangle,
+    alt: t('engine.triangle.alt'),
+    caption: t('engine.triangle.caption'),
+  },
+  {
+    name: 'sponza-ivy.webp',
+    date: formatMonth('2026-12-19'),
+    image: sponzaIvy,
+    alt: t('engine.ivy.alt'),
+    caption: t('engine.ivy.caption'),
+  },
+  {
+    name: 'sponza-courtyard.webp',
+    date: formatMonth('2026-12-19'),
+    image: sponzaCourtyard,
+    alt: t('engine.courtyard.alt'),
+    caption: t('engine.courtyard.caption'),
+  },
+];
 ---
 
 <Lightbox
   id="engine-lightbox"
   title={t('engine.title')}
-  path="~/engine/first-triangle.png"
-  caption={t('engine.caption')}
+  path="~/engine"
+  slides={slides}
   closeLabel={t('engine.closeLabel')}
-  image={vulkanTriangle}
-  imageAlt={t('engine.imageAlt')}
+  prevLabel={t('engine.prev')}
+  nextLabel={t('engine.next')}
 />

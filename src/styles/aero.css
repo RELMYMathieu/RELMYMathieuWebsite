@@ -77,7 +77,6 @@
   --well-bg: oklch(0.545 0.100 242 / 0.14);
   --code-bg: oklch(1 0 0 / 0.48);
   --scrim: oklch(0.245 0.045 252 / 0.34);
-  --scrim-heavy: oklch(0.205 0.045 252 / 0.82);
 
   /* accents */
   --accent: oklch(0.555 0.155 233);
@@ -94,10 +93,6 @@
   --hint-border: oklch(0.475 0.145 240);
   --hint-bg: oklch(0.995 0.008 100);
   --hint-fg: oklch(0.250 0.035 250);
-
-  /* lightbox styling */
-  --lightbox-img-border: oklch(0.525 0.120 242);
-  --lightbox-caption: oklch(0.395 0.050 250);
 
   /* window shell */
   --ww-radius: 6px;
@@ -722,25 +717,6 @@
 [data-theme='aero'] body .ww-img-placeholder__text {
   font-family: var(--chrome-font);
   letter-spacing: normal;
-}
-
-/* lightbox */
-[data-theme='aero'] body .lightbox-body {
-  padding: var(--ww-frame);
-  padding-top: 0;
-}
-
-[data-theme='aero'] body .lightbox-img {
-  border-radius: 0;
-  border-color: oklch(0.700 0.020 240);
-  background: oklch(1 0 0);
-  box-shadow: var(--el-sd);
-}
-
-[data-theme='aero'] body .lightbox-caption {
-  font-family: var(--chrome-font);
-  border-top-color: oklch(0.400 0.010 240 / 0.35);
-  color: oklch(0.245 0.045 252);
 }
 
 /* works && blog list rows */

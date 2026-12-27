@@ -27,7 +27,6 @@
   --well-bg: oklch(0.58 0.125 250 / 0.15);
   --code-bg: oklch(0.75 0.125 248 / 0.30);
   --scrim: oklch(0.235 0.030 256 / 0.35);
-  --scrim-heavy: oklch(0.235 0.030 256 / 0.82);
 
   /* accent */
   --accent: oklch(0.52 0.15 210);
@@ -47,10 +46,6 @@
 
   /* prompt dim */
   --prompt-dim: 0.72;
-
-  /* image lightbox */
-  --lightbox-img-border: oklch(0.72 0.078 244);
-  --lightbox-caption: oklch(0.75 0.125 248);
 
   /* window shell */
   --ww-bg: oklch(0.895 0.042 240 / 0.72);

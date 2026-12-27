@@ -1,29 +1,3 @@
-/* boot screen */
-#boot-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  background: #000000;
-  color: #ffffff;
-  font-size: 0.8125rem;
-  padding: 1.5rem;
-}
-
-[data-booted='1'] #boot-screen {
-  display: none;
-}
-
-#boot-lines {
-  white-space: pre-wrap;
-  line-height: 1.6;
-  opacity: 0.85;
-}
-
-.boot-ok {
-  color: #22c55e;
-  font-weight: 600;
-}
-
 /* skip link */
 .skip-link {
   position: absolute;

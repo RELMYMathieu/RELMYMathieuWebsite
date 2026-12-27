@@ -1,8 +1,4 @@
-import { fallIn, onceInView, onPageReady, prefersReducedMotion } from '../animations';
-
-function bootPending(): boolean {
-  return !!document.getElementById('boot-screen') && document.documentElement.dataset.booted !== '1';
-}
+import { fadeIn, onceInView, onPageReady, prefersReducedMotion } from '../animations';
 
 function runFadeIns(): void {
   const els = document.querySelectorAll<HTMLElement>('[data-fade-in]');
@@ -22,17 +18,9 @@ function runFadeIns(): void {
     const inInitialViewport = el.getBoundingClientRect().top < window.innerHeight;
 
     onceInView(el, () => {
-      fallIn(el, { delay: inInitialViewport ? stagger : 0 });
+      fadeIn(el, { delay: inInitialViewport ? stagger : 0 });
     });
   }
 }
 
-function initFadeIns(): void {
-  if (bootPending()) {
-    document.addEventListener('site:booted', runFadeIns, { once: true });
-    return;
-  }
-  runFadeIns();
-}
-
-onPageReady(initFadeIns);
+onPageReady(runFadeIns);

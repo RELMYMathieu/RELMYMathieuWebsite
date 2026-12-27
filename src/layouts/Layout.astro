@@ -136,21 +136,10 @@ const homeRest = homeSlash === -1 ? '' : homeLabel.slice(homeSlash);
     <noscript>
       <style>
         [data-fade-in] { opacity: 1 !important; transform: none !important; }
-        #boot-screen { display: none !important; }
       </style>
     </noscript>
   </head>
   <body class="min-h-screen flex flex-col font-mono">
-    <div
-      id="boot-screen"
-      aria-hidden="true"
-      data-lines={t('boot.lines')}
-      data-last-login={t('boot.lastLogin')}
-      data-first-login={t('boot.firstLogin')}
-      data-login-locale={htmlLang}
-    >
-      <div id="boot-lines"></div>
-    </div>
     <a href="#main-content" class="skip-link">{t('nav.skip')}</a>
     <nav class="nav-bar">
       <a href={translatePath('/')} class="nav-link" aria-label={homeLabel}>{homeRoot}<span class="nav-link__rest">{homeRest}</span></a>
@@ -256,7 +245,6 @@ const homeRest = homeSlash === -1 ? '' : homeLabel.slice(homeSlash);
       import '../scripts/clock';
       import '../scripts/fade-in';
       import '../scripts/uptime';
-      import '../scripts/boot';
       import '../scripts/kaomoji';
       import '../scripts/now-playing';
       import '../scripts/age';

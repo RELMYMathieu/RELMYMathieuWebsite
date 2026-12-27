@@ -1,25 +1,18 @@
 import { setTheme } from '../theme';
 import { isTheme } from '../../theme/config';
-import { clearLog, clearPlaceholder, closeBar, els, getBlogSlugs, print } from './dom';
-import {
-  currentLang,
-  goBlog,
-  goHome,
-  goLang,
-  rawPath,
-  resolveCatTarget,
-  resolveCdTarget,
-  whereAmI,
-} from './paths';
+import { clearLog, clearPlaceholder, closeBar, els, print, updatePrompt } from './dom';
+import { currentLang, cwdText, goLang, goTo, resolvePath } from './paths';
+import { listEntries, locate, readFile } from './tree';
 import { readMoodStrings, readNpStrings, readShellStrings } from './strings';
 import {
   WHOAMI,
-  catPost,
   runFetchCommand,
   runMoodCommand,
   runNpCommand,
   triggerFakeDeletion,
 } from './commands';
+
+type ShellStrings = ReturnType<typeof readShellStrings>;
 
 const WIFE_URL = 'https://www.youtube.com/@zythecreator/videos';
 
@@ -40,6 +33,40 @@ export function historyNext(current: string): string {
 
 export function hasHistory(): boolean {
   return history.length > 0;
+}
+
+async function runCd(arg: string, strings: ShellStrings): Promise<void> {
+  const parts = arg.trim() ? resolvePath(arg) : [];
+  const place = locate(parts);
+  if (!place) {
+    print(strings.cdNotFound.replace('{path}', arg));
+    return;
+  }
+  if (place.kind === 'section' || place.kind === 'work') {
+    const exists = (await listEntries(place)) !== null;
+    print((exists ? strings.cdNotDir : strings.cdNotFound).replace('{path}', arg));
+    return;
+  }
+  await goTo(parts);
+  updatePrompt();
+}
+
+async function runLs(arg: string, strings: ShellStrings): Promise<void> {
+  const path = arg.split(/\s+/).filter((word) => !word.startsWith('-')).join(' ');
+  const place = locate(resolvePath(path));
+  const entries = place && (await listEntries(place));
+  if (!entries) print(strings.lsNotFound.replace('{path}', path || '.'));
+  else print(entries.length ? entries.join('  ') : strings.lsEmpty);
+}
+
+async function runCat(arg: string, strings: ShellStrings): Promise<void> {
+  const place = arg.trim() ? locate(resolvePath(arg)) : null;
+  if (place?.kind === 'home' || place?.kind === 'blog' || place?.kind === 'works') {
+    print(strings.catIsDir.replace('{path}', arg));
+    return;
+  }
+  const text = place && (await readFile(place));
+  print(text || strings.catNotFound.replace('{slug}', arg || '?'));
 }
 
 export function runCommand(raw: string): void {
@@ -74,34 +101,17 @@ export function runCommand(raw: string): void {
         print(strings.wife);
         break;
       }
-      const target = resolveCdTarget(arg);
-      if (target?.kind === 'home') goHome();
-      else if (target?.kind === 'blog') goBlog();
-      else print(strings.cdNotFound.replace('{path}', arg || '~'));
+      void runCd(arg, strings);
       break;
     }
-    case 'dir': {
-      const path = rawPath();
-      let entries: string[];
-      if (path === '/') {
-        entries = ['blog'];
-      } else if (path === '/blog' || path.startsWith('/blog/')) {
-        entries = getBlogSlugs();
-      } else {
-        entries = [];
-      }
-      print(entries.length ? entries.join('\n') : strings.dirEmpty);
+    case 'ls':
+      void runLs(arg, strings);
       break;
-    }
-    case 'cat': {
-      const target = resolveCatTarget(arg, getBlogSlugs(), whereAmI() === 'blog');
-      if (target?.kind === 'post') void catPost(target.slug, strings.catNotFound);
-      else if (target?.kind === 'dir') print(strings.catIsDir.replace('{path}', arg.trim()));
-      else print(strings.catNotFound.replace('{slug}', arg.trim() || '?'));
+    case 'cat':
+      void runCat(arg, strings);
       break;
-    }
     case 'pwd':
-      print(whereAmI() === 'blog' ? '~/blog' : '~');
+      print(cwdText());
       break;
     case 'echo':
       print(arg);

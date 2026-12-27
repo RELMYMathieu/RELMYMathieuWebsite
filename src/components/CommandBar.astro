@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { useTranslations, type Lang } from '../i18n/utils';
 import { MOOD_PHASES } from '../config/mood';
+import { getWorkKey, isLangFile } from '../utils/collections';
 
 interface Props {
   lang: Lang;
@@ -16,6 +17,10 @@ const moodPhaseLabels = Object.fromEntries(
 
 const blogSlugs = (await getCollection('blog', (e) => e.id.endsWith(`/${lang}`)))
   .map((p) => p.id.replace(/\/[^/]+$/, ''));
+
+const workIds = (await getCollection('works', ({ id, filePath }) => isLangFile(filePath, id, lang)))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((w) => getWorkKey(w.filePath, w.id, lang));
 ---
 
 <button
@@ -41,9 +46,11 @@ const blogSlugs = (await getCollection('blog', (e) => e.id.endsWith(`/${lang}`))
   data-sudo={t('cmd.sudo')}
   data-not-found={t('cmd.notFound')}
   data-cd-not-found={t('cmd.cdNotFound')}
+  data-cd-not-dir={t('cmd.cdNotDir')}
+  data-ls-not-found={t('cmd.lsNotFound')}
+  data-ls-empty={t('cmd.lsEmpty')}
   data-cat-not-found={t('cmd.catNotFound')}
   data-cat-is-dir={t('cmd.catIsDir')}
-  data-dir-empty={t('cmd.dirEmpty')}
   data-deleted={t('cmd.deleted')}
   data-wife={t('cmd.wife')}
   data-rss={t('cmd.rss')}
@@ -67,6 +74,7 @@ const blogSlugs = (await getCollection('blog', (e) => e.id.endsWith(`/${lang}`))
   data-mood-unknown={t('cmd.moodUnknown')}
   data-mood-phase-labels={JSON.stringify(moodPhaseLabels)}
   data-blog-slugs={blogSlugs.join(',')}
+  data-work-ids={workIds.join(',')}
 >
   <div class="cmdbar-log" id="cmdbar-log" aria-live="polite"></div>
   <div class="cmdbar-inputline">
@@ -184,20 +192,22 @@ const blogSlugs = (await getCollection('blog', (e) => e.id.endsWith(`/${lang}`))
 
   .cmdbar-inputline {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.25rem 0.5rem;
     padding: 0.75rem 0.875rem;
     flex-shrink: 0;
   }
 
   .cmdbar-prompt {
     color: var(--console-prompt);
-    white-space: nowrap;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .cmdbar-input-wrap {
     position: relative;
-    flex: 1;
+    flex: 1 1 8rem;
     min-width: 0;
   }
 

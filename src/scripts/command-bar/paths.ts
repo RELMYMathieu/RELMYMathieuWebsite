@@ -12,56 +12,46 @@ export function rawPath(): string {
   return p || '/';
 }
 
-export function langPath(target: Lang): string {
-  const raw = rawPath();
+export function langPath(target: Lang, raw = rawPath()): string {
   if (target === 'en') return raw;
   return raw === '/' ? '/fr-fr' : `/fr-fr${raw}`;
 }
 
-export function whereAmI(): 'home' | 'blog' {
-  const raw = rawPath();
-  return raw === '/blog' || raw.startsWith('/blog/') ? 'blog' : 'home';
+export function pagePath(raw: string): string {
+  return langPath(currentLang(), raw);
+}
+
+export function cwd(): string[] {
+  const parts = rawPath().split('/').filter(Boolean);
+  if (parts.length === 0) return location.hash === '#works' ? ['works'] : [];
+  return parts[0] === 'blog' ? parts.slice(0, 2) : [];
+}
+
+export function cwdText(): string {
+  return ['~', ...cwd()].join('/');
 }
 
 export function promptText(): string {
-  return `relmymathieu@web:${whereAmI() === 'blog' ? '~/blog' : '~'}$`;
+  return `relmymathieu@web:${cwdText()}$`;
 }
 
-export function goHome(): void {
-  navigate(currentLang() === 'fr-fr' ? '/fr-fr' : '/');
+export function resolvePath(arg: string): string[] {
+  const trimmed = arg.trim();
+  const parts = /^[~/]/.test(trimmed) ? [] : cwd();
+  for (const part of trimmed.replace(/^~/, '').split('/')) {
+    if (!part || part === '.') continue;
+    if (part === '..') parts.pop();
+    else parts.push(part);
+  }
+  return parts;
 }
 
-export function goBlog(): void {
-  navigate(currentLang() === 'fr-fr' ? '/fr-fr/blog' : '/blog');
+export async function goTo(parts: string[]): Promise<void> {
+  if (parts.join('/') === cwd().join('/')) return;
+  await navigate(parts[0] === 'works' ? `${pagePath('/')}#works` : pagePath(`/${parts.join('/')}`));
 }
 
 export function goLang(target: Lang): void {
   const link = document.querySelector<HTMLAnchorElement>(`#lang-menu [data-lang='${target}']`);
   navigate(link?.getAttribute('href') ?? langPath(target));
-}
-
-export type CdTarget = { kind: 'home' } | { kind: 'blog' };
-
-export function resolveCdTarget(argRaw: string): CdTarget | null {
-  const trimmed = argRaw.trim();
-  if (!trimmed || trimmed === '~' || trimmed === '/' || trimmed === '..' || trimmed === '../') return { kind: 'home' };
-  const stripped = trimmed.replace(/^~\//, '').replace(/\/+$/, '');
-  if (stripped === '') return { kind: 'home' };
-  if (stripped === 'blog') return { kind: 'blog' };
-  return null;
-}
-
-export type CatTarget = { kind: 'post'; slug: string } | { kind: 'dir' } | null;
-
-export function resolveCatTarget(argRaw: string, slugs: string[], inBlog: boolean): CatTarget {
-  const trimmed = argRaw.trim();
-  if (!trimmed) return null;
-  const stripped = trimmed.replace(/^~\//, '').replace(/\/+$/, '');
-  if (stripped === 'blog') return { kind: 'dir' };
-  if (stripped.startsWith('blog/')) {
-    const slug = stripped.slice('blog/'.length);
-    return slugs.includes(slug) ? { kind: 'post', slug } : null;
-  }
-  if (inBlog && slugs.includes(stripped)) return { kind: 'post', slug: stripped };
-  return null;
 }

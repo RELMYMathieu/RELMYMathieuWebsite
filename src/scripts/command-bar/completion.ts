@@ -1,16 +1,20 @@
 import { THEMES } from '../../theme/config';
-import { els, getBlogSlugs } from './dom';
-import { whereAmI } from './paths';
+import { els } from './dom';
+import { resolvePath } from './paths';
+import { knownEntries, locate } from './tree';
 
-export const COMMANDS = ['help', 'cd', 'dir', 'cat', 'pwd', 'echo', 'fetch', 'np', 'spotify', 'mood', 'rss', 'theme', 'en', 'fr', 'whoami', 'clear', 'exit'];
+export const COMMANDS = ['help', 'cd', 'ls', 'cat', 'pwd', 'echo', 'fetch', 'np', 'spotify', 'mood', 'rss', 'theme', 'en', 'fr', 'whoami', 'clear', 'exit'];
 
-const ARG_COMPLETIONS: Record<string, () => string[]> = {
+function pathOptions(typed: string): string[] {
+  const base = typed.slice(0, typed.lastIndexOf('/') + 1);
+  return knownEntries(locate(resolvePath(base))).map((name) => base + name);
+}
+
+const ARG_COMPLETIONS: Record<string, (typed: string) => string[]> = {
   theme: () => THEMES.map((t) => t.code),
-  cd: () => ['~', '~/blog', 'blog', '..'],
-  cat: () => {
-    const slugs = getBlogSlugs();
-    return whereAmI() === 'blog' ? slugs : slugs.map((s) => `blog/${s}`);
-  },
+  cd: (typed) => pathOptions(typed).filter((path) => path.endsWith('/')),
+  ls: pathOptions,
+  cat: pathOptions,
 };
 
 export function completionFor(value: string): string | null {
@@ -27,11 +31,11 @@ export function completionFor(value: string): string | null {
   const cmd = value.slice(0, spaceIdx).toLowerCase();
   const argStart = spaceIdx + 1;
   const argPart = value.slice(argStart);
-  const options = ARG_COMPLETIONS[cmd]?.();
+  const options = ARG_COMPLETIONS[cmd]?.(argPart);
   if (!options || !argPart || /\s/.test(argPart)) return null;
 
   const lowerArg = argPart.toLowerCase();
-  const matches = options.filter((o) => o.startsWith(lowerArg));
+  const matches = options.filter((o) => o.toLowerCase().startsWith(lowerArg));
   if (matches.length !== 1) return null;
   const match = matches[0];
   return match.length > argPart.length ? value.slice(0, argStart) + match : null;

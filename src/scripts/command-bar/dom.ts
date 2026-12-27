@@ -27,6 +27,11 @@ export function getBlogSlugs(): string[] {
   return (panel?.dataset.blogSlugs ?? '').split(',').filter(Boolean);
 }
 
+export function getWorkIds(): string[] {
+  const { panel } = els();
+  return (panel?.dataset.workIds ?? '').split(',').filter(Boolean);
+}
+
 export function isOpen(): boolean {
   return els().panel?.classList.contains('is-open') ?? false;
 }

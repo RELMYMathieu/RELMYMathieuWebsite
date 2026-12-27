@@ -1,5 +1,6 @@
 ---
 interface Props {
+  id?: string;
   class?: string;
   dashed?: boolean;
   bare?: boolean;
@@ -8,10 +9,11 @@ interface Props {
   still?: boolean;
 }
 
-const { class: className, dashed = false, bare = false, bleed = false, delay = 0, still = false } = Astro.props;
+const { id, class: className, dashed = false, bare = false, bleed = false, delay = 0, still = false } = Astro.props;
 ---
 
 <section
+  id={id}
   class:list={[
     'section-card',
     dashed && 'section-card--dashed',

@@ -7,9 +7,11 @@ export interface ShellStrings {
   sudo: string;
   notFound: string;
   cdNotFound: string;
+  cdNotDir: string;
+  lsNotFound: string;
+  lsEmpty: string;
   catNotFound: string;
   catIsDir: string;
-  dirEmpty: string;
   deleted: string;
   wife: string;
   themeSet: string;
@@ -55,9 +57,11 @@ export function readShellStrings(panel: HTMLElement | null): ShellStrings {
     sudo: panel?.dataset.sudo ?? '',
     notFound: panel?.dataset.notFound ?? '',
     cdNotFound: panel?.dataset.cdNotFound ?? '',
+    cdNotDir: panel?.dataset.cdNotDir ?? '',
+    lsNotFound: panel?.dataset.lsNotFound ?? '',
+    lsEmpty: panel?.dataset.lsEmpty ?? '',
     catNotFound: panel?.dataset.catNotFound ?? '',
     catIsDir: panel?.dataset.catIsDir ?? '',
-    dirEmpty: panel?.dataset.dirEmpty ?? '',
     deleted: panel?.dataset.deleted ?? '',
     wife: panel?.dataset.wife ?? '',
     themeSet: panel?.dataset.themeSet ?? '',

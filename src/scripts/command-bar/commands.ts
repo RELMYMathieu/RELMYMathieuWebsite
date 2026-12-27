@@ -9,45 +9,10 @@ import {
 } from '../now-playing';
 import { formatDwell, moodSnapshot, weatherLabel } from '../mood';
 import { closeBar, print } from './dom';
-import { currentLang } from './paths';
 import { collectSystemInfo } from './sysinfo';
 import type { MoodStrings, NpStrings, PhaseLabels } from './strings';
 
 export const WHOAMI = 'relmymathieu';
-
-const BLOCK_TAGS = new Set(['H1', 'H2', 'H3', 'H4', 'P', 'LI', 'BLOCKQUOTE', 'PRE']);
-
-function extractPostText(root: Element): string {
-  const lines: string[] = [];
-
-  function walk(node: Element): void {
-    if (node.tagName === 'SCRIPT' || node.tagName === 'STYLE') return;
-    if (node.classList.contains('post-fig')) return;
-    if (BLOCK_TAGS.has(node.tagName)) {
-      const text = node.textContent?.replace(/\s+/g, ' ').trim();
-      if (text) lines.push(text);
-      return;
-    }
-    for (const child of Array.from(node.children)) walk(child);
-  }
-
-  walk(root);
-  return lines.join('\n\n');
-}
-
-export async function catPost(slug: string, notFoundMsg: string): Promise<void> {
-  const url = currentLang() === 'fr-fr' ? `/fr-fr/blog/${slug}` : `/blog/${slug}`;
-  try {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('not ok');
-    const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-    const article = doc.querySelector('.prose-mdx');
-    const text = article ? extractPostText(article) : '';
-    print(text || notFoundMsg.replace('{slug}', slug));
-  } catch {
-    print(notFoundMsg.replace('{slug}', slug));
-  }
-}
 
 export function runFetchCommand(phaseLabels: PhaseLabels): void {
   const info = collectSystemInfo();

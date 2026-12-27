@@ -382,6 +382,24 @@ button.dashed-hint {
   animation: none;
 }
 
+::view-transition-old(*.blog-title):only-child {
+  animation: page-out 0.08s both;
+}
+
+::view-transition-new(*.blog-title):only-child {
+  animation: page-in 0.18s 0.08s both;
+}
+
+@keyframes page-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   [data-fade-in] {
     opacity: 0;

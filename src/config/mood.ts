@@ -50,15 +50,11 @@ export const QUIET_PHASES: readonly MoodPhase[] = ['night', 'late'];
 
 export const IDLE_MS = 3 * 60_000;
 export const DWELL_MS = 5 * 60_000;
-export const GREETING_MS = 18_000;
-export const LOYAL_VISITS = 5;
 
 export type MoodLineKey =
   | 'birthday'
   | 'idle'
   | 'dwell'
-  | 'loyal'
-  | 'returning'
   | `weather.${NotableWeather}`
   | MoodPhase;
 
@@ -68,34 +64,28 @@ export const MOOD_LINE_KEYS: readonly MoodLineKey[] = [
   'birthday',
   'idle',
   'dwell',
-  'loyal',
-  'returning',
 ];
 
 export interface MoodState {
   phase: MoodPhase;
   weather: WeatherBucket | null;
-  visits: number;
   dwellMs: number;
   idleMs: number;
   birthday: boolean;
-  settled: boolean;
 }
 
 export function resolveMoodKey(state: MoodState): MoodLineKey {
   if (state.birthday) return 'birthday';
   if (QUIET_PHASES.includes(state.phase) && state.idleMs >= IDLE_MS) return 'idle';
   if (state.dwellMs >= DWELL_MS) return 'dwell';
-  if (!state.settled && state.visits >= LOYAL_VISITS) return 'loyal';
-  if (!state.settled && state.visits >= 2) return 'returning';
   if (state.weather && isWeatherBucket(state.weather) && isNotableWeather(state.weather)) {
     return `weather.${state.weather}`;
   }
   return state.phase;
 }
 
-export function pickLine(pool: readonly string[], visits: number, phase: MoodPhase): string {
+export function pickLine(pool: readonly string[], seed: number, phase: MoodPhase): string {
   if (pool.length === 0) return '';
-  const offset = visits + MOOD_PHASES.indexOf(phase);
+  const offset = seed + MOOD_PHASES.indexOf(phase);
   return pool[((offset % pool.length) + pool.length) % pool.length];
 }

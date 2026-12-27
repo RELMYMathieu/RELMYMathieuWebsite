@@ -136,7 +136,6 @@ export function runMoodCommand(strings: MoodStrings): void {
       strings.weather,
       weather ? `${weatherLabel(weather.bucket) ?? weather.bucket} ${weather.temperature}°` : strings.unknown,
     ],
-    [strings.visits, String(mood.visits)],
     [strings.dwell, formatDwell(mood.dwellMs)],
   ];
   if (mood.line) rows.push([strings.verdict, mood.line]);

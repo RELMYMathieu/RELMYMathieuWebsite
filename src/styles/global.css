@@ -92,10 +92,6 @@ body {
   opacity: var(--prompt-dim, 0.55);
 }
 
-.prompt-sep {
-  white-space: pre;
-}
-
 /* text color helpers */
 .text-main {
   color: var(--text-main);

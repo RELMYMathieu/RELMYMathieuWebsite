@@ -34,7 +34,6 @@ export interface MoodStrings {
   heading: string;
   phase: string;
   weather: string;
-  visits: string;
   dwell: string;
   verdict: string;
   unknown: string;
@@ -87,7 +86,6 @@ export function readMoodStrings(panel: HTMLElement | null): MoodStrings {
     heading: panel?.dataset.moodHeading ?? 'site mood',
     phase: panel?.dataset.moodPhase ?? 'phase',
     weather: panel?.dataset.moodWeather ?? 'weather',
-    visits: panel?.dataset.moodVisits ?? 'visits',
     dwell: panel?.dataset.moodDwell ?? 'dwell',
     verdict: panel?.dataset.moodVerdict ?? 'verdict',
     unknown: panel?.dataset.moodUnknown ?? 'unknown',

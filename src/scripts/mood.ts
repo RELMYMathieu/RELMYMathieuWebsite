@@ -6,14 +6,12 @@ import { currentAge } from './age';
 import { getCachedWeather, loadWeather, type WeatherSnapshot } from './weather';
 import {
   DEFAULT_PHASE,
-  GREETING_MS,
   phaseForHour,
   pickLine,
   resolveMoodKey,
   type MoodPhase,
 } from '../config/mood';
 import type { WeatherBucket } from '../config/weather';
-import { getVisit } from './visit';
 
 const START_KEY = 'mood:start';
 const TICK_MS = 20_000;
@@ -33,7 +31,7 @@ const DATE_FMT = new Intl.DateTimeFormat('en-GB', {
 
 type LinePools = Record<string, string[]>;
 
-let visits = 1;
+const lineSeed = Math.floor(Math.random() * 1000);
 let sessionStart = Date.now();
 let lastActivity = Date.now();
 let interval: number | null = null;
@@ -114,14 +112,12 @@ function render(el: HTMLElement, pools: LinePools, animateChange: boolean): void
   const key = resolveMoodKey({
     phase,
     weather: weather?.bucket ?? null,
-    visits,
     dwellMs: Date.now() - sessionStart,
     idleMs: Date.now() - lastActivity,
     birthday: isBirthday(),
-    settled: Date.now() - sessionStart >= GREETING_MS,
   });
 
-  const next = pickLine(pools[key] ?? pools[phase] ?? [], visits, phase);
+  const next = pickLine(pools[key] ?? pools[phase] ?? [], lineSeed, phase);
   if (!next) return;
 
   currentLine = next;
@@ -166,7 +162,6 @@ function initMood(): void {
   if (!el) return;
   if (interval !== null) clearInterval(interval);
 
-  visits = getVisit().count;
   sessionStart = readSessionStart();
   bindDocumentListeners();
 
@@ -189,7 +184,6 @@ export interface MoodSnapshot {
   time: string;
   timeZone: string;
   weather: WeatherSnapshot | null;
-  visits: number;
   dwellMs: number;
   line: string;
 }
@@ -200,7 +194,6 @@ export function moodSnapshot(): MoodSnapshot {
     time: localClock().text,
     timeZone: LOCATION.timeZone,
     weather: getCachedWeather(),
-    visits,
     dwellMs: Date.now() - sessionStart,
     line: currentLine,
   };

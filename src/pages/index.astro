@@ -5,24 +5,14 @@ import SocialLinks from '../components/SocialLinks.astro';
 import Works from '../components/Works.astro';
 import EngineLightbox from '../components/EngineLightbox.astro';
 import { ageFromBirthday, BIRTHDAY } from '../utils/age';
-import { useTranslations } from '../i18n/utils';
-import { getLocale } from '../i18n/config';
 
-const t = useTranslations('en');
 const age = ageFromBirthday(BIRTHDAY);
 const birthdayFormatted = 'September 3, 2008';
 ---
 
 <Layout title="Home">
   <Section bleed delay={0}>
-    <p class="prompt-line">
-      relmymathieu@web<span class="prompt-sep" aria-hidden="true"> ; </span><span
-        id="last-login"
-        data-login-back={t('login.back')}
-        data-login-regular={t('login.regular')}
-        data-login-locale={getLocale('en').htmlLang}
-      >{t('login.never')}</span>
-    </p>
+    <p class="prompt-line" aria-hidden="true">relmymathieu@web:~$ whoami</p>
     <h1 class="text-4xl font-bold mb-1">Relmy Mathieu</h1>
     <p class="text-muted">CS Student, Dev, Nerd</p>
     <SocialLinks />

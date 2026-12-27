@@ -340,8 +340,16 @@ button.dashed-hint {
   animation-duration: 0.1s;
 }
 
-.blog-page {
-  view-transition-name: blog-page;
+[data-astro-transition] #main-content {
+  view-transition-name: page;
+}
+
+[data-astro-transition] .cmdbar-backdrop.is-open {
+  view-transition-name: cmdbar-backdrop;
+}
+
+[data-astro-transition] .cmdbar.is-open {
+  view-transition-name: cmdbar;
 }
 
 .blog-title {
@@ -349,16 +357,16 @@ button.dashed-hint {
   view-transition-class: blog-title;
 }
 
-::view-transition-group(blog-page) {
+::view-transition-group(page) {
   animation: none;
 }
 
-::view-transition-old(blog-page) {
+::view-transition-old(page) {
   animation-duration: 0.08s;
   animation-fill-mode: both;
 }
 
-::view-transition-new(blog-page) {
+::view-transition-new(page) {
   animation-duration: 0.18s;
   animation-delay: 0.08s;
   animation-fill-mode: both;

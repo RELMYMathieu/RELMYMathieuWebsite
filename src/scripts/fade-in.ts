@@ -23,4 +23,8 @@ function runFadeIns(): void {
   }
 }
 
+document.addEventListener('astro:after-swap', () => {
+  for (const el of document.querySelectorAll('[data-fade-in]')) el.removeAttribute('data-fade-in');
+});
+
 onPageReady(runFadeIns);
